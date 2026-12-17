@@ -1,6 +1,6 @@
 
 // ag.js — AĞ KATMANI: uygulamanın buluta konuşan tek parçası
-// Ekran (ekran.js) HTTP bilmez; sadece bu dosyadaki fonksiyonları çağırır.
+// B1-B5, B9 ve B10
 
 class BulutHatasi extends Error {
   constructor(mesaj, kod) {
@@ -21,12 +21,12 @@ function bekle(ms) {
   return new Promise(coz => setTimeout(coz, ms));
 }
 
-// ------------------------------------------------------- B1: adres üretimi
+// B1: adres üretimi
 async function adresYap(yol) {
   return `${AYAR.DB_URL}/${yol}.json`;
 }
 
-// ------------------------------------------------- B9: tek kapı (tekrar denemeli)
+// B9: tekrar denemeli istek gönderme
 async function istekGonder(yontem, yol, veri) {
   const adres = await adresYap(yol);
   const secenek = {
@@ -84,9 +84,12 @@ async function istekGonder(yontem, yol, veri) {
   );
 }
 
-// ------------------------------------------------------- B2-B5: CRUD
+// B2-B5: arıza işlemleri
 
+// B10: sabit kimlikli PUT ile arıza bildirimi
 async function arizaBildir(lab, cihaz, aciklama) {
+  const kimlik = "ariza-" + crypto.randomUUID().replaceAll("-", "").slice(0, 12);
+
   const kayit = {
     lab,
     cihaz,
@@ -95,8 +98,8 @@ async function arizaBildir(lab, cihaz, aciklama) {
     zaman: new Date().toISOString()
   };
 
-  const cevap = await istekGonder("POST", AYAR.DUGUM, kayit);
-  return cevap.name;
+  await istekGonder("PUT", `${AYAR.DUGUM}/${kimlik}`, kayit);
+  return kimlik;
 }
 
 async function arizalariListele() {
